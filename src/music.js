@@ -1,6 +1,5 @@
 // The First Noel（傳統聖誕頌歌，旋律屬公共領域），本頁自編的鋼琴版。
 // buildScore() 只算出音符；NoelPiano 負責用鋼琴取樣把它彈出來。
-{
 const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const midi = n => 12 * (+n.at(-1) + 1) + PC[n[0]] + (n[1] === '#' ? 1 : 0);
 
@@ -20,7 +19,7 @@ const IN_VERSE = { 2: [[0, 'F#4'], [1, 'E4'], [2, 'D4']], 4: [[0, 'B4'], [1, 'A4
 const IN_REFRAIN = { 1: [[0, 'C#4'], [2, 'F#4']], 2: [[0, 'G4'], [2, 'D4']], 3: [[0, 'F#4']], 4: [[0, 'B4'], [1, 'A4'], [2, 'G4']], 5: [[0, 'D4'], [1, 'E4'], [2, 'G4']], 6: [[0, 'F#4'], [2, 'E4']] };
 const INTRO = ['D2 A2 D3 F#3 A3 D4', 'D2 B2 D3 G3 B3 D4', 'D2 A2 D3 F#3 A3 D4', 'A2 E3 G3 A3'];
 
-function buildScore() {
+export function buildScore() {
   const ev = [], bars = [];
   const melody = (bar, str, up, vel, start = 0, line = 'melody') => {
     let b = start;
@@ -97,18 +96,17 @@ function buildScore() {
   return { events: ev, length: t + 5, bars: at };
 }
 
-const SAMPLES = ['C2', 'Ds2', 'Fs2', 'A2', 'C3', 'Ds3', 'Fs3', 'A3', 'C4', 'Ds4', 'Fs4', 'A4', 'C5', 'Ds5', 'Fs5', 'A5', 'C6', 'Ds6'];
-const LEVEL = { A2: .0743, A3: .0313, A4: .0411, A5: .0263, C2: .0608, C3: .0602, C4: .0671, C5: .0236, C6: .0184, Ds2: .0858, Ds3: .0836, Ds4: .047, Ds5: .0321, Ds6: .0286, Fs2: .0859, Fs3: .0409, Fs4: .056, Fs5: .0419 };
+const SAMPLES = ['Ds2', 'Fs2', 'A2', 'C3', 'Ds3', 'Fs3', 'A3', 'C4', 'Ds4', 'Fs4', 'A4', 'C5', 'Ds5', 'Fs5', 'A5', 'C6', 'Ds6'];
+const LEVEL = { A2: .0743, A3: .0313, A4: .0411, A5: .0263, C3: .0602, C4: .0671, C5: .0236, C6: .0184, Ds2: .0858, Ds3: .0836, Ds4: .047, Ds5: .0321, Ds6: .0286, Fs2: .0859, Fs3: .0409, Fs4: .056, Fs5: .0419 };
 const sampleMidi = n => midi(n.replace('s', '#'));
+const nearest = m => SAMPLES.reduce((a, b) => Math.abs(sampleMidi(b) - m) < Math.abs(sampleMidi(a) - m) ? b : a);
+// 某個音要用哪個取樣、播多快；build.mjs 也用它核對取樣夠不夠長
+export const voice = m => { const n = nearest(m); return { sample: n, rate: 2 ** ((m - sampleMidi(n)) / 12) }; };
 
-class NoelPiano {
-  constructor() { this.files = null; this.on = false; this.vol = .8; }
+export class NoelPiano {
+  constructor(samples) { this.samples = samples; this.on = false; this.vol = .8; } // samples：音名 -> MP3 的位元組
   get level() { return 1.2 * this.vol ** 1.7; } // 滑桿 0–1 換成聽感較平均的音量
   setVolume(v) { this.vol = v; if (this.on && this.master && this.playing) this.fade(this.level, .12); }
-  preload() { // 先下載，不解碼；沒抓到的音改用合成音代替
-    this.files ||= Promise.all(SAMPLES.map(n => fetch('piano/' + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)));
-    return this.files;
-  }
   async setup(ctx) {
     this.ctx = ctx;
     const out = this.master = ctx.createGain(); out.gain.value = 0;
@@ -117,11 +115,10 @@ class NoelPiano {
     const wet = ctx.createGain(); wet.gain.value = .5;
     const rev = ctx.createConvolver(); rev.buffer = this.room(ctx);
     this.bus.connect(comp); this.bus.connect(rev); rev.connect(wet); wet.connect(comp); comp.connect(out); out.connect(ctx.destination);
-    const files = await this.preload();
     this.buf = {};
-    await Promise.all(SAMPLES.map(async (n, i) => {
+    await Promise.all(SAMPLES.map(async n => {
       let b = null;
-      if (files[i]) try { b = await ctx.decodeAudioData(files[i].slice(0)); } catch { }
+      try { b = await ctx.decodeAudioData(this.samples[n].slice().buffer); } catch { } // 解不開就改用合成音
       this.buf[n] = b || this.synth(ctx, sampleMidi(n), LEVEL[n]);
     }));
     this.score = buildScore();
@@ -151,9 +148,9 @@ class NoelPiano {
     return b;
   }
   note(e, at) {
-    const ctx = this.ctx, n = SAMPLES.reduce((a, b) => Math.abs(sampleMidi(b) - e.m) < Math.abs(sampleMidi(a) - e.m) ? b : a);
+    const ctx = this.ctx, { sample: n, rate } = voice(e.m);
     const src = ctx.createBufferSource(), g = ctx.createGain(), lp = ctx.createBiquadFilter(), pan = ctx.createStereoPanner?.();
-    src.buffer = this.buf[n]; src.playbackRate.value = 2 ** ((e.m - sampleMidi(n)) / 12);
+    src.buffer = this.buf[n]; src.playbackRate.value = rate;
     const v = e.vel ** 1.5 * (.045 / LEVEL[n]) ** .55, off = Math.max(at + .1, at + e.end - e.t);
     g.gain.setValueAtTime(v, at); g.gain.setValueAtTime(v, off); g.gain.setTargetAtTime(0, off, e.line === 'left' ? .16 : .2);
     lp.type = 'lowpass'; lp.frequency.value = 1100 + 7500 * e.vel * e.vel + (e.m > 72 ? 1400 : 0); lp.Q.value = .3;
@@ -171,7 +168,7 @@ class NoelPiano {
     const ctx = this.ctx, o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(freq * 1.5, at); o.frequency.exponentialRampToValueAtTime(freq, at + .05);
     g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .006); g.gain.exponentialRampToValueAtTime(.0004, at + len); o.connect(g); g.connect(this.bus); o.start(at); o.stop(at + len + .05);
   }
-  effect(kind, open) { // 場景互動的輕聲響；琴聲關著時不出聲
+  effect(kind, open) { // 點雪景時的輕聲響；琴聲關著時不出聲
     if (!this.on || !this.playing) return;
     const t = this.ctx.currentTime + .02, r = Math.random;
     if (kind === 'tree') { this.hiss(t + .05, .5, 'lowpass', 900, .3, .10, .06); this.hiss(t + .75, .55, 'lowpass', 420, .4, .16, .03); }
@@ -210,7 +207,4 @@ class NoelPiano {
     this.sleep = setTimeout(() => { if (!this.on) { clearInterval(this.timer); this.ctx.suspend(); } }, 900);
   }
   fade(v, s) { const g = this.master.gain, t = this.ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(v, t + s); }
-}
-const root = typeof window === 'undefined' ? globalThis : window;
-root.NoelPiano = NoelPiano; root.buildNoel = buildScore;
 }

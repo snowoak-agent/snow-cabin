@@ -1,20 +1,23 @@
 // 頁面流程：開場、詩句分段浮現、換段、琴聲開關、全詩
-{
+import { NoelPiano } from './music.js';
+import samples from './samples.js';
+import { SnowNight } from './scene.js';
+
 const $ = id => document.getElementById(id);
 const NUM = '一二三四五六';
 const stanzas = [...$('fullPoem').children].map(p => p.textContent.trim());
 const REST = 4;                            // 整首結束後的留白
 const hold = () => at === 4 && view?.first() ? 38 : 25.5; // 每段停留秒數；雪橇飛過的那一次多留一會兒
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const piano = new NoelPiano();
+const piano = new NoelPiano(samples);
 let at = -1, began = 0, playing = false, hid = false, swap = 0;
 
-// 以標點斷行，過短的句子併在一起，每行最多約 17 字
+// 以標點斷行，過短的句子併在一起，每行最多約 17 字；一個字都不能丟，詩改成別的標點結尾也一樣
 const lines = s => {
   const out = [];
-  for (const c of s.match(/[^，。：]+[，。：]/g)) {
+  for (const c of s.match(/[^，。：]*[，。：]+[」』]*|[^，。：]+$/g) ?? []) {
     const last = out.at(-1);
-    if (last && !/[。：]$/.test(last) && (last + c).length <= 14 || last && /[一二三四五六七八九十]點，$/.test(last)) out[out.length - 1] += c;
+    if (last && !/[。：][」』]*$/.test(last) && (last + c).length <= 14 || last && /[一二三四五六七八九十]點，$/.test(last)) out[out.length - 1] += c;
     else out.push(c);
   }
   return out;
@@ -63,7 +66,7 @@ volume();
 vol.oninput = volume;
 vol.onchange = () => { try { localStorage.setItem('yexue-vol', vol.value); } catch { } if (+vol.value > 0 && !piano.on) music(true); };
 
-// 場景互動：點擊，或按住在樹上撥動；玩的時候鏡頭會多停一會兒
+// 雪景互動：點擊，或按住在樹上撥動；玩的時候鏡頭會多停一會兒
 let down = null, hover = 0;
 const stay = () => { const left = hold() - (performance.now() - began) / 1000; if (!hid && left < 14) began += (14 - left) * 1000; };
 const stage = $('stage');
@@ -92,10 +95,9 @@ let idle; const wake = () => { $('bar').classList.remove('idle'); clearTimeout(i
 for (const t of ['pointermove', 'pointerdown', 'keydown']) addEventListener(t, wake); wake();
 
 let view = null;
-const ready = text => { $('wait').textContent = text; $('go').disabled = false; $('quiet').hidden = false; piano.preload(); };
-// 先讓標題畫出來，再搭場景
+const ready = text => { $('wait').textContent = text; $('go').disabled = false; $('quiet').hidden = false; };
+// 先讓標題畫出來，再搭雪景
 requestAnimationFrame(() => setTimeout(() => {
   try { view = SnowNight($('stage'), { calm, blink: $('blink'), on: (kind, open) => piano.effect(kind, open) }); $('stage').classList.add('on'); ready('平安夜，一間小屋，一首慢慢落下的詩'); }
   catch (err) { console.error(err); ready('這台裝置畫不出立體雪景，仍可以聽琴、讀詩'); }
 }, 60));
-}

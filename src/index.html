@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>雪夜小屋</title>
+<meta name="description" content="平安夜的動態 3D 雪景：雪中小木屋、壁爐微光、覆雪的樹、靜謐山丘、星河，與極遠處似有若無的城市虛影。按下開始，鏡頭緩緩移動，散文詩〈雪夜小屋〉逐段浮現，配鋼琴版 The First Noel。深藍夜色與琥珀窗光，以 Three.js 製作，可點門、爐火、樹上積雪、雪地、遠方城市與夜空互動，星空一幕有耶誕老人的雪橇拉出賀詞，可換段、調音量、讀全詩。Christmas Eve snowy cabin scene with piano music.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--LICENSES-->
+<style>/*STYLE*/</style>
+<noscript><style>
+html,body{height:auto}body{overflow:auto}
+#stage,#shade,#dim,#blink,#open,#bar,#close{display:none}
+dialog{display:block;position:static;max-height:none;background:none}
+</style></noscript>
+</head>
+<body>
+<div id="stage"></div>
+<div id="shade"></div>
+<div id="dim" class="on"></div>
+<div id="blink"></div>
+
+<main>
+  <div id="poem" aria-live="polite"></div>
+  <section id="open">
+    <div>
+      <h1>雪夜小屋</h1>
+      <p id="wait">雪正落下⋯⋯</p>
+      <button id="go" disabled>伴著琴聲開始</button>
+      <button id="quiet" hidden>先不開聲音，靜靜地看</button>
+    </div>
+  </section>
+  <nav id="bar" aria-label="播放控制">
+    <button id="prev" aria-label="上一段"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <output id="num" aria-label="目前段落">一</output>
+    <button id="next" aria-label="下一段"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button id="read">全詩</button>
+    <button id="sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><ellipse cx="6.5" cy="18" rx="2.6" ry="2"/><ellipse cx="16.5" cy="16" rx="2.6" ry="2"/></svg> <span id="soundText">開琴聲</span></button>
+    <input id="vol" type="range" min="0" max="100" value="80" aria-label="音量">
+  </nav>
+</main>
+
+<dialog id="full" aria-labelledby="fullTitle">
+  <button id="close">關上</button>
+  <div>
+    <h2 id="fullTitle">雪夜小屋</h2>
+    <section id="fullPoem">
+      <p>雪落了一整個黃昏，到了夜裡，便忘了自己還在落。小屋坐在白色的深處，窗子透出一小塊琥珀色的光，像有人在茫茫天地間，輕輕放下一句話。</p>
+      <p>屋內，壁爐的火已經燒得很低。柴木偶爾嗶剝一聲，火星躍起，又安靜地睡回灰燼裡。牆上的影子緩緩搖晃，茶還溫著，時間在杯口化成一縷白煙，不急著去哪裡。</p>
+      <p>屋外，飄雪一層一層覆上樹梢。松枝低下頭，替整座森林守著靜默。偶有一捧雪從枝頭滑落，聲音輕得像誰翻過了一頁舊書。</p>
+      <p>更遠的地方，山丘臥在黑夜裡，輪廓柔和，如沉睡者的肩。沒有路，沒有足跡，只有雪把所有來過的痕跡，都收進同一片白。</p>
+      <p>而夜空醒著。星光一點，一點，從極遠的年代走來。有些光啟程時，這座山丘還沒有名字，有些光抵達時，點燃它的星或許早已遠行。它們穿過漫長的時間之河，只為在今夜，落進這扇小小的窗。</p>
+      <p>於是爐火與星光隔著雪對望。一個說著此刻的暖，一個說著亙古的遠。說到最後，竟是同一個故事：再深的夜裡，總有一點光，正在向你走來。</p>
+    </section>
+    <noscript><p>用瀏覽器開啟，就能看到會動的雪景、聽到琴聲。</p></noscript>
+    <small>琴曲為傳統聖誕頌歌 The First Noel，鋼琴編排為本頁自編。鋼琴取樣：Salamander Grand Piano，Alexander Holm，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>，經裁切、淡出與重新壓縮。</small>
+  </div>
+</dialog>
+
+<script type="module">/*SCRIPT*/</script>
+</body>
+</html>

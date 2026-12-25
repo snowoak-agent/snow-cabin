@@ -1,5 +1,4 @@
 // 雪橇剪影與賀詞的貼圖。全部用畫布線條畫成，朝左飛；兩格步伐上下疊放。
-{
 const el = (c, x, y, a, b, r = 0) => { c.beginPath(); c.ellipse(x, y, a, b, r, 0, 7); c.fill(); };
 const line = (c, w, ...p) => { c.lineWidth = w; c.beginPath(); c.moveTo(p[0], p[1]); if (p.length === 8) c.bezierCurveTo(...p.slice(2)); else if (p.length === 6) c.quadraticCurveTo(...p.slice(2)); else c.lineTo(p[2], p[3]); c.stroke(); };
 const leg = (c, a, b, d, e, f, g) => { c.lineWidth = 7; c.beginPath(); c.moveTo(a, b); c.lineTo(d, e); c.stroke(); c.lineWidth = 4; c.beginPath(); c.moveTo(d, e); c.lineTo(f, g); c.stroke(); el(c, f, g, 3.2, 2.4); };
@@ -40,7 +39,8 @@ function rig(c, step) {
   sleigh(c, 828, 184, 1.06);
 }
 
-window.SantaArt = {
+export const GREETING = ['Merry Christmas Eve to', '快樂家'];
+export const SantaArt = {
   W: 952, H: 256,
   sleigh() { // R＝剪影，G＝背後的一圈微光
     const { W, H } = this, cv = document.createElement('canvas'); cv.width = W; cv.height = H * 2; const c = cv.getContext('2d');
@@ -53,7 +53,7 @@ window.SantaArt = {
     return cv;
   },
   words(a, b) { // 英文用手寫體，中文用楷體
-    const S = 104, la = `${S}px Parisienne,"Great Vibes","Snell Roundhand","Brush Script MT",cursive`, lb = `400 ${S * .8 | 0}px "LXGW WenKai TC","Kaiti TC","BiauKai","DFKai-SB",serif`;
+    const S = 104, la = `${S}px "Cabin Script",Parisienne,"Great Vibes","Snell Roundhand","Brush Script MT",cursive`, lb = `400 ${S * .8 | 0}px "LXGW WenKai TC","Kaiti TC","BiauKai","DFKai-SB",serif`;
     const cv = document.createElement('canvas'); let c = cv.getContext('2d'); c.font = la; const wa = c.measureText(a).width; c.font = lb; const wb = c.measureText(b).width, gap = S * .34, pad = 40;
     cv.width = Math.ceil(wa + gap + wb + pad * 2); cv.height = 208; c = cv.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, cv.width, cv.height);
     const ink = () => { c.font = la; c.fillText(a, pad, 134); c.font = lb; c.fillText(b, pad + wa + gap, 130); };
@@ -61,4 +61,3 @@ window.SantaArt = {
     return cv;
   }
 };
-}
