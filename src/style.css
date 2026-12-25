@@ -1,0 +1,70 @@
+:root{color-scheme:dark;--night:#0a1326;--snow:#e9effa;--dim:#b4c2dc;--fire:#ffc27a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(#060c1c,#1a2946 68%,#2b3d5c);color:var(--snow);font:300 18px/1.9 "LXGW WenKai TC","Kaiti TC","BiauKai","DFKai-SB","Noto Serif TC",serif;overflow:hidden}
+#stage{position:fixed;inset:0;opacity:0;transition:opacity 2.4s}
+#stage.on{opacity:1}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#shade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 95% at 50% 45%,transparent 55%,#040814b0)}
+#dim{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 2.2s}
+#dim.on{opacity:1}
+#blink{position:fixed;inset:0;background:#060c1a;opacity:0;pointer-events:none;transition:opacity .7s}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;min-width:44px;padding:0 14px;border-radius:22px;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--fire);outline-offset:2px}
+
+#open{position:fixed;inset:0;display:flex;align-items:center;padding:0 max(7vw,22px);transition:opacity 1.6s,visibility 1.6s}
+#open.gone{opacity:0;visibility:hidden}
+#open h1{font-weight:300;font-size:clamp(40px,7.4vh,64px);line-height:1.12;letter-spacing:.16em;margin:0;text-shadow:0 0 26px #060c1c}
+#open p{margin:10px 0 26px;color:var(--dim);letter-spacing:.08em;text-shadow:0 0 12px #060c1c}
+#go{background:#ffc27a;color:#2a1606;font-weight:400;padding:0 26px;min-height:50px;border-radius:25px;letter-spacing:.06em;box-shadow:0 0 44px #ff9a3c55}
+#go:hover{background:#ffd29a}
+#go:disabled{background:#33425f;color:var(--dim);box-shadow:none;cursor:default}
+#quiet{display:block;margin:10px 0 0 -14px;color:var(--dim)}
+#quiet:hover{color:var(--snow)}
+
+#poem{position:fixed;pointer-events:none;letter-spacing:.1em;text-shadow:0 0 10px #050a18,0 0 26px #050a18}
+#poem span{display:block;opacity:0;filter:blur(3px);transition:opacity 2.4s,filter 2.4s}
+#poem.show span{opacity:1;filter:none;transition-delay:calc(var(--i)*1.15s)}
+#poem.hide span{opacity:0;filter:blur(3px);transition:opacity 1.3s,filter 1.3s}
+
+#bar{position:fixed;right:max(16px,2vw);bottom:14px;display:flex;align-items:center;font-size:16px;color:var(--dim);opacity:0;visibility:hidden;transition:opacity 1.2s;background:#0a1326a6;border-radius:24px}
+#bar.on{opacity:1;visibility:visible}
+#bar.idle{opacity:.42}
+#bar:hover,#bar:focus-within{opacity:1}
+#bar button:hover{color:var(--snow)}
+#bar output{width:1.4em;text-align:center;color:var(--snow)}
+#sound[aria-pressed=true]{color:var(--fire)}
+#sound svg,#prev svg,#next svg{width:18px;height:18px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+#vol{appearance:none;-webkit-appearance:none;width:92px;height:44px;margin:0 16px 0 0;background:none;cursor:pointer;--v:80%}
+#vol::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--fire) var(--v),#4a5b7c var(--v))}
+#vol::-moz-range-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--fire) var(--v),#4a5b7c var(--v))}
+#vol::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6.5px;border-radius:50%;background:var(--snow);border:0}
+#vol::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--snow);border:0}
+#vol:focus-visible{outline:2px solid var(--fire);outline-offset:-6px;border-radius:14px}
+
+dialog{border:0;padding:0;margin:auto;background:#0e1930f2;color:var(--snow);width:min(620px,calc(100vw - 32px));max-height:min(80vh,760px);border-radius:14px;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#040814a0}
+dialog div{padding:26px clamp(20px,5vw,44px) 30px}
+dialog h2{font-weight:300;font-size:30px;letter-spacing:.14em;margin:0 0 8px;line-height:1.3}
+dialog p{margin:0 0 1.1em;text-align:justify}
+dialog small{display:block;font-size:14px;line-height:1.7;color:var(--dim);border-top:1px solid #33425f;padding-top:14px}
+dialog small a{color:var(--dim)}
+#close{position:sticky;top:8px;float:right;margin:8px 8px 0 0;background:#1c2a48;font-size:16px}
+
+/* 寬畫面：詩直排在左側；窄畫面：橫排在下方 */
+@media (min-aspect-ratio:11/10) and (min-width:760px){
+  #poem{left:max(4.5vw,28px);top:50%;transform:translateY(-52%);writing-mode:vertical-rl;font-size:clamp(17px,2.85vh,26px);line-height:2.05;font-weight:400}
+  #dim{background:linear-gradient(90deg,#050a19e0,#050a19b8 18%,#050a1970 32%,#050a1926 44%,transparent 56%)}
+}
+/* 上面那組的反面。不寫成 not (…): 16.4 以前的 Safari 看不懂 */
+@media not all and (min-aspect-ratio:11/10),not all and (min-width:760px){
+  #poem{left:0;right:0;bottom:0;padding:90px 24px 84px;font-size:clamp(16px,2.2vh,20px);line-height:1.85;letter-spacing:.05em;background:linear-gradient(transparent,#070e1ed0 45%)}
+  #poem{opacity:0;transition:opacity 1.4s}#poem.show{opacity:1}
+  #open{align-items:flex-end;padding-bottom:9vh;background:linear-gradient(transparent 38%,#070e1ee0 72%)}
+  #bar{left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}
+  #soundText{display:none}
+  #vol{width:84px;margin-right:14px}
+}
+@media (max-height:480px){#poem{font-size:15px;line-height:1.75}}
+@media (prefers-reduced-motion:reduce){#poem span{transition-duration:.6s;transition-delay:0s!important;filter:none}}

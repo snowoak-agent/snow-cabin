@@ -1,6 +1,7 @@
-// 雪夜場景（Three.js r160）。座標單位約為公尺；小屋在原點，正門朝 +z。
-{
-const T = window.THREE;
+// 雪夜的 3D 雪景（Three.js r160）。座標單位約為公尺；小屋在原點，正門朝 +z。
+import * as T from 'three';
+import { GREETING, SantaArt } from './santa.js';
+
 let seed = 20261224;
 const rnd = (a = 1, b) => { seed = (seed * 1664525 + 1013904223) >>> 0; const r = seed / 4294967296; return b === undefined ? r * a : a + r * (b - a); };
 const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -514,7 +515,6 @@ function slides(scene) {
 
 /* 第五幕：耶誕老人的雪橇從右側飛向天頂，拉出賀詞。飛過一次之後，再回到這一幕只留下賀詞。
    路徑先在畫面上以像素計算，再投到遠方的夜空，所以會跟著星空一起緩緩移動，也會被樹和山遮住 */
-const GREETING = ['Merry Christmas Eve to', '快樂家'];
 function greeting(scene) {
   const strip = (n, frag, uni) => {
     const g = new T.BufferGeometry(), uv = [], I = [];
@@ -535,7 +535,7 @@ function greeting(scene) {
   let ratio = 6;
   const load = () => { const c = SantaArt.words(...GREETING); ratio = c.width / c.height; text.material.uniforms.map.value?.dispose(); text.material.uniforms.map.value = tex(c); };
   rig.material.uniforms.map.value = tex(SantaArt.sleigh()); load();
-  document.fonts?.load && Promise.all([document.fonts.load('104px Parisienne', GREETING[0]), document.fonts.load('400 83px "LXGW WenKai TC"', GREETING[1])]).then(load, () => { }); // 字型到了再重畫一次
+  document.fonts?.load && Promise.all([document.fonts.load('104px "Cabin Script"', GREETING[0]), document.fonts.load('400 83px "LXGW WenKai TC"', GREETING[1])]).then(load, () => { }); // 字型到了再重畫一次
 
   let P = null; const q = new T.Vector3();
   const lay = (ref, W, H, wide) => { // ref：第五幕的參考鏡頭。先往左平飛，再轉向天頂
@@ -595,7 +595,7 @@ const SHOTS = [
   { p: [V(3.0, 2.5, 21.5), V(4.0, 3.2, 25)], l: [V(-1.4, 5.2, 0), V(-1.2, 6.4, 0)], f: 44, s: .13, up: .08 }
 ];
 
-window.SnowNight = function (host, { calm, blink, on = () => {} }) {
+export function SnowNight(host, { calm, blink, on = () => {} }) {
   const mobile = Math.min(innerWidth, innerHeight) < 600 || /Android|iPhone|iPad/.test(navigator.userAgent);
   const R = new T.WebGLRenderer({ antialias: !mobile || devicePixelRatio < 2, powerPreference: 'high-performance' });
   R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.25; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true;
@@ -707,5 +707,4 @@ window.SnowNight = function (host, { calm, blink, on = () => {} }) {
       if (calm) { blink.style.opacity = 1; setTimeout(() => { go(); blink.style.opacity = 0; }, 720); } else go();
     }
   };
-};
 }
